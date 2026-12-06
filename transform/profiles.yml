@@ -1,0 +1,13 @@
+kino_transform:
+  target: prod
+  outputs:
+    prod:
+      type: bigquery
+      # oauth = Application Default Credentials: in Cloud Run die Identität des Jobs (transform-sa).
+      # Eine Schlüsseldatei gibt es nicht und braucht es nicht.
+      method: oauth
+      project: "{{ env_var('DBT_PROJECT') }}"
+      dataset: staging
+      location: europe-west6
+      threads: 4
+      job_execution_timeout_seconds: 600
