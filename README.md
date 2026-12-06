@@ -11,7 +11,7 @@ Fall: Kino mit mehreren Sälen, Entscheidung «Snack-Nachbestellung vor Spitzent
 | Ort | Inhalt |
 |---|---|
 | **Dieses Repo** | Code (SQL), Entscheide, Nachweise, Arbeitspakete als Issues, Änderungen als Pull Requests |
-| **Google Cloud** (`daeng-spengmik-y5go`, `europe-west6`) | Daten und Ausführung: BigQuery-Datasets, Prozedur, Prüfergebnisse |
+| **Google Cloud** (`daeng-gcp-leuenja2`, `europe-west6`) | Daten und Ausführung: BigQuery-Datasets, Prozedur, Prüfergebnisse |
 
 Code aus dem Repo kommt nicht automatisch in die GCP: Nach einem Merge wird das geänderte SQL in BigQuery ausgeführt (heute von Hand bzw. über den BigQuery-Connector).
 
@@ -20,9 +20,9 @@ Code aus dem Repo kommt nicht automatisch in die GCP: Nach einem Merge wird das 
 Ein Aufruf baut Sternschema und OLAP-Würfel aus den Rohdaten neu, prüft sie und veröffentlicht sie nur, wenn alle Pflichtprüfungen bestehen:
 
 ```sql
-CALL `daeng-spengmik-y5go.kino_ops.run_pipeline`(TRUE, FALSE);   -- bauen, prüfen, veröffentlichen
-CALL `daeng-spengmik-y5go.kino_ops.run_pipeline`(FALSE, FALSE);  -- nur bauen und prüfen
-CALL `daeng-spengmik-y5go.kino_ops.run_pipeline`(TRUE, TRUE);    -- Test: die Schranke muss blockieren
+CALL `daeng-gcp-leuenja2.kino_ops.run_pipeline`(TRUE, FALSE);   -- bauen, prüfen, veröffentlichen
+CALL `daeng-gcp-leuenja2.kino_ops.run_pipeline`(FALSE, FALSE);  -- nur bauen und prüfen
+CALL `daeng-gcp-leuenja2.kino_ops.run_pipeline`(TRUE, TRUE);    -- Test: die Schranke muss blockieren
 ```
 
 ```
@@ -46,12 +46,17 @@ kino_star   Sternschema + Würfel, das die Analysen nutzen   Serving
 | `sql/10_staging.sql` | Funktion `to_int` und 8 Staging-Views |
 | `sql/20_run_pipeline.sql` | Prozedur `kino_ops.run_pipeline`: bauen, prüfen, Schranke, Protokoll |
 | `sql/30_nachweise.sql` | Abgleich mit dem alten Stand, zweiter Lauf, Test der Schranke |
+| `sql/40_views.sql` | drei Auswertungs-Views auf `kino_star` |
 | `docs/entscheide.md` | Entscheide aus der Umsetzung, offene Fachfragen |
 | `docs/nachweise.md` | Ergebnisse der Nachweise mit Datum |
 | `.github/ISSUE_TEMPLATE/paket.yml` | Vorlage für ein Arbeitspaket (5 Felder) |
 | `CLAUDE.md` | Arbeitsregeln für den Coding-Agenten |
 
-Neu aufsetzen: `00` → `10` → `20` in BigQuery ausführen, dann `CALL`. Alle Anweisungen sind wiederholbar (`IF NOT EXISTS`, `OR REPLACE`).
+Neu aufsetzen: `kino_raw` laden, dann `00` → `10` → `20` in BigQuery ausführen, `CALL run_pipeline(TRUE, FALSE)`, danach `40`. Alle Anweisungen sind wiederholbar (`IF NOT EXISTS`, `OR REPLACE`).
+
+## Projektwechsel
+
+Bis 05.12.2026 lief alles im Projekt `daeng-spengmik-y5go` (Mike). Am 06.12.2026 wurde das Projekt nach `daeng-gcp-leuenja2` (Janis) umgezogen: kopiert wurden nur die Rohdaten `kino_raw`, alles andere wurde aus diesem Repo neu gebaut. Ergebnis siehe `docs/nachweise.md`.
 
 ## Arbeitsweise
 
