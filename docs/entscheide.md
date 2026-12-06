@@ -1,8 +1,9 @@
 # Entscheide aus der Umsetzung
 
-Die Pipeline (Woche 11) hat Claude umgesetzt. Diese Liste nennt jede Stelle, an der dabei etwas entschieden werden musste, das kein Auftrag vorgab. Das Team prüft jeden Punkt im Review und übernimmt ihn, ändert ihn oder verwirft ihn. Übernommene Punkte kommen ins Projektjournal.
+Die Pipeline (Woche 11 und 12) hat Claude umgesetzt. Diese Liste nennt jede Stelle, an der dabei etwas entschieden werden musste, das kein Auftrag vorgab. Das Team prüft jeden Punkt im Review und übernimmt ihn, ändert ihn oder verwirft ihn. Übernommene Punkte kommen ins Projektjournal.
 
 Review: 24.11.2026, Janis (Pull Request #1). E-01 bis E-06 übernommen; F-01 und F-02 bleiben offen.
+Review: 06.12.2026, Janis (Pull Requests #2 bis #4). E-07 bis E-14 übernommen, E-09 und E-13 als Annahmen; F-05 bleibt offen.
 
 Status: **vorgeschlagen** = von Claude, noch nicht vom Team geprüft · **übernommen** · **offen** = braucht einen Fachentscheid.
 
@@ -31,41 +32,41 @@ Die früheren Prüfungen hatten die Zeilenzahlen fest eingetragen (16'148, 69, �
 ### E-06 · Umwandlungsfehler werden gezählt, nicht verschluckt · übernommen
 Jede Staging-View zählt Felder, die im Rohwert gefüllt sind, aber nicht umgewandelt werden konnten (`cast_errors`). Pflichtregel Q02 verlangt 0. Ganzzahlen wie `540.0` werden zu 540; `540.5` gilt als Fehler, statt stillschweigend gerundet zu werden.
 
-### E-07 · Projekt in Janis' Konto umgezogen · vorgeschlagen
+### E-07 · Projekt in Janis' Konto umgezogen · übernommen
 Seit 06.12.2026 läuft die Pipeline im Projekt `daeng-gcp-leuenja2` statt `daeng-spengmik-y5go`. Kopiert wurde nur `kino_raw`; Staging, Prozedur, Sternschema und Würfel wurden aus dem Repo neu gebaut.
 **Warum:** Arbeiten im eigenen Konto mit eigenem Education-Guthaben für Woche 12. Der Neuaufbau aus dem Code belegt zugleich die Wiederholbarkeit.
 **Folge:** Die Projekt-ID ist in allen SQL-Dateien ersetzt. Mikes Projekt bleibt als Stand von Woche 11 erhalten.
 
-### E-08 · Views und kino_star ins Repo aufgenommen · vorgeschlagen
+### E-08 · Views und kino_star ins Repo aufgenommen · übernommen
 Die drei Views in `kino_star` stammten aus `deploy.py` und fehlten im Repo; im neuen Projekt gab es sie darum nicht. Sie liegen jetzt in `sql/40_views.sql`. Ausserdem legen `00_setup.sql` und die Prozedur das Dataset `kino_star` an, falls es fehlt.
 **Warum:** Ein neues Projekt muss sich vollständig aus dem Repo aufbauen lassen.
 
-### E-09 · Lieferungen in einer Landing Zone statt Download · vorgeschlagen
+### E-09 · Lieferungen in einer Landing Zone statt Download · übernommen (Annahme)
 Im Tutorial holt der Ingest-Job eine Datei von einer Webadresse. Unser Kino hat keine solche Quelle. `sql/50_lieferungen.sql` spielt darum die Kinosysteme: Es legt zwei Lieferungen als CSV in den Bucket `daeng-gcp-leuenja2-raw`, Ordner `landing/version=JJJJMMTT/`. Lieferung 1 (`20261026`) enthält die Bewegungsdaten bis 25.10.2026. Lieferung 2 (`20261102`) ist vollständig und entspricht `kino_raw`.
 **Annahme (simuliert):** In Lieferung 1 gelten Bestellungen mit Lieferdatum nach dem 25.10. als noch nicht geliefert. Stammdaten und Buchbestand sind in beiden Lieferungen gleich.
 **Warum:** So hat die Pipeline wie im Tutorial mehrere Versionen nebeneinander, und man sieht, dass dbt immer die neueste verarbeitet. `kino_raw` wird nur gelesen.
 
-### E-10 · Neue Datasets nach dem Tutorial neben den kino_*-Datasets · vorgeschlagen
+### E-10 · Neue Datasets nach dem Tutorial neben den kino_*-Datasets · übernommen
 Die Container-Pipeline schreibt in `raw`, `checks`, `staging`, `intermediate` und `marts`. Die Datasets aus Woche 11 (`kino_raw`, `kino_stg`, `kino_build`, `kino_star`, `kino_ops`) bleiben unverändert stehen.
 **Warum:** Gleiche Namen wie im Tutorial, damit Dozierende sich zurechtfinden. `kino_raw` darf nie verändert werden, und `kino_star` nur über `run_pipeline` (CLAUDE.md). Ob die Prozedur abgelöst wird, ist F-05.
 
-### E-11 · Rechte pro Dataset statt im ganzen Projekt · vorgeschlagen
+### E-11 · Rechte pro Dataset statt im ganzen Projekt · übernommen
 `ingest-sa` darf nur in `raw` schreiben und den Bucket lesen. `transform-sa` darf `raw` lesen und nur in `staging`, `intermediate` und `marts` schreiben. Im Tutorial bekommen beide `bigquery.dataEditor` auf das ganze Projekt.
 **Warum:** Kein Job kann so `kino_raw` oder `kino_star` verändern. Das Prinzip der minimalen Rechte (Tutorial Lektion 1, Schritt 3) wird strenger umgesetzt.
 
-### E-12 · Schranke in zwei Stufen · vorgeschlagen
+### E-12 · Schranke in zwei Stufen · übernommen
 1. Der Dataplex-Scan `pos-quality` prüft vor dbt die Kassendaten in `raw` (`checks/pos_quality.yaml`). Seine 6 Regeln entsprechen Q01, Q02 und Q07, also bereits übernommenen Pflichtregeln. Neue Regeln sind es nicht.
 2. In dbt prüfen Q01, Q02 und die Testregel Q99 den Knoten `int_quality_gate`, an dem alle Tabellen in `marts` hängen. Scheitert eine, baut dbt `marts` nicht.
 
 Q03 bis Q08 prüfen die fertigen Tabellen. Scheitert eine davon, endet der Job rot und der Alarm meldet es. Die Tabelle ist dann aber schon neu geschrieben.
 **Warum:** So arbeitet `dbt build` im Tutorial. Das ist schwächer als E-04 (erst bauen, dann kopieren).
-**Offen:** Ob das reicht oder ob `marts` wieder über einen Bauplatz laufen soll, entscheidet das Team.
+**Review 06.12.2026:** So übernommen. Die wichtigsten Fehler (leere oder nicht umwandelbare Lieferung) hält die Schranke vor dem Bauen auf; für den Rest meldet der Alarm den Fehler sofort. Ein Bauplatz wie in Woche 11 wäre ein eigenes Paket und ist nicht Pflicht.
 
-### E-13 · Zeitplan Montag 07:00 · vorgeschlagen
+### E-13 · Zeitplan Montag 07:00 · übernommen (Annahme)
 Der Scheduler startet den Workflow jeden Montag um 07:00 (Europe/Zurich). Im Tutorial läuft er Montag und Donnerstag.
 **Warum (Annahme):** Die Kinowoche endet am Sonntag, die Lieferung liegt am Montag bereit. Die Lieferdaten 26.10. und 02.11. sind Montage.
 
-### E-14 · Partitionen ein Jahr statt 90 Tage · vorgeschlagen
+### E-14 · Partitionen ein Jahr statt 90 Tage · übernommen
 Die Partitionen in `raw` verfallen 365 Tage nach dem Lieferdatum.
 **Warum:** Mit 90 Tagen wäre Lieferung 1 am 24.01.2027 gelöscht. Das wäre vor Semesterende.
 
@@ -88,4 +89,5 @@ Die 11 Warnungen (W01–W11) messen die Befunde aus dem Profiling bei jedem Lauf
 ### F-05 · Prozedur run_pipeline durch die Container-Pipeline ablösen? · offen
 Seit Woche 12 baut dbt dasselbe Sternschema in `marts`, das die Prozedur in `kino_star` baut. Der Abgleich steht in `docs/nachweise.md`. Bis zum Entscheid laufen beide. `kino_star` wird weiterhin nur über `run_pipeline` verändert.
 **Wer entscheidet:** Team. Bei einer Ablösung müssten die Auswertungen (Würfel-Abfragen, Views) auf `marts` zeigen.
+**Review 06.12.2026:** Bleibt offen. Beide Wege laufen bis Semesterende parallel.
 
