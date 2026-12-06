@@ -65,14 +65,14 @@ transform() {
 schranke() {
   step "Test der Schranke: eine Execution mit KINO_TEST_FAIL=true. Erwartet: Job scheitert, marts unverändert"
   bq query --quiet --use_legacy_sql=false --location="$REGION" \
-    'SELECT table_name, last_modified_time FROM marts.__TABLES__ ORDER BY 1' > /tmp/marts_vorher.txt 2>/dev/null || true
+    'SELECT table_id, last_modified_time FROM marts.__TABLES__ ORDER BY 1' > /tmp/marts_vorher.txt 2>/dev/null || true
   if gcloud run jobs execute transform-kino --region "$REGION" --wait --update-env-vars=KINO_TEST_FAIL=true; then
     echo "UNERWARTET: der Job ist durchgelaufen"
   else
     echo "Wie erwartet gescheitert."
   fi
   bq query --quiet --use_legacy_sql=false --location="$REGION" \
-    'SELECT table_name, last_modified_time FROM marts.__TABLES__ ORDER BY 1' > /tmp/marts_nachher.txt 2>/dev/null || true
+    'SELECT table_id, last_modified_time FROM marts.__TABLES__ ORDER BY 1' > /tmp/marts_nachher.txt 2>/dev/null || true
   if diff -q /tmp/marts_vorher.txt /tmp/marts_nachher.txt >/dev/null; then
     echo "marts unverändert: keine Tabelle neu geschrieben."
   else
@@ -109,6 +109,7 @@ EOF
   gcloud dataplex datascans set-iam-policy pos-quality /tmp/scan-policy.json --location="$REGION" >/dev/null
 
   step "Workflow kino-pipeline deployen und einmal laufen lassen"
+  sleep 60  # neue Rechte brauchen etwas Zeit, bis sie überall gelten (sonst AuthError im ersten Lauf)
   gcloud workflows deploy kino-pipeline --source=pipeline/workflow.yaml --location="$REGION" \
     --service-account="$WORKFLOW_SA" --call-log-level=log-all-calls
   gcloud workflows run kino-pipeline --location="$REGION"
