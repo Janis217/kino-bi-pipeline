@@ -48,3 +48,18 @@ Lauf mit `run_pipeline(TRUE, TRUE)`: Status BLOCKED, gescheitert nur `Q99-test`,
 | W09 | Lieferzeit ≤ 0 Tage | 1 | PR-15: 1 |
 | W10 | Teillieferungen | 12 | PR-16: 12 |
 | W11 | Bestand ohne Historie | ja | PR-13 |
+
+## Projektumzug 06.12.2026: Neuaufbau aus dem Repo
+
+Ausgeführt in `daeng-gcp-leuenja2` als `leuenja2@students.zhaw.ch`.
+
+**Erwartung:** Nach dem Kopieren von `kino_raw` und dem Neuaufbau aus `sql/` ergibt die Pipeline dasselbe Sternschema wie in `daeng-spengmik-y5go`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `kino_raw` kopiert: Zeilen je Tabelle alt = neu (8 Tabellen) | bestanden; Kassentabelle zusätzlich Fingerabdruck identisch |
+| `run_pipeline(TRUE, FALSE)` | SUCCEEDED, 35/35 Pflichtregeln, 11 Warnungen, veröffentlicht |
+| Fingerabdruck (SHA-256 über alle Zeilen) von 8 Tabellen in `kino_star` gegenüber dem Lauf vom 24.11.2026 in Mikes Projekt | alle 8 identisch |
+| Views (`40_views.sql`): Zeilen und Kennzahl | `v_daily_product_sales` 451 Zeilen / 16'098 Stück; `v_replenishment_readiness` 392 / 52 gezählt; `v_supplier_lead_time` 2 / 112 Bestellungen, wie bisher |
+
+Die Daten sind simuliert.

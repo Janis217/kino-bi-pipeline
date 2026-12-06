@@ -31,6 +31,15 @@ Die früheren Prüfungen hatten die Zeilenzahlen fest eingetragen (16'148, 69, �
 ### E-06 · Umwandlungsfehler werden gezählt, nicht verschluckt · übernommen
 Jede Staging-View zählt Felder, die im Rohwert gefüllt sind, aber nicht umgewandelt werden konnten (`cast_errors`). Pflichtregel Q02 verlangt 0. Ganzzahlen wie `540.0` werden zu 540; `540.5` gilt als Fehler, statt stillschweigend gerundet zu werden.
 
+### E-07 · Projekt in Janis' Konto umgezogen · vorgeschlagen
+Seit 06.12.2026 läuft die Pipeline im Projekt `daeng-gcp-leuenja2` statt `daeng-spengmik-y5go`. Kopiert wurde nur `kino_raw`; Staging, Prozedur, Sternschema und Würfel wurden aus dem Repo neu gebaut.
+**Warum:** Arbeiten im eigenen Konto mit eigenem Education-Guthaben für Woche 12. Der Neuaufbau aus dem Code belegt zugleich die Wiederholbarkeit.
+**Folge:** Die Projekt-ID ist in allen SQL-Dateien ersetzt. Mikes Projekt bleibt als Stand von Woche 11 erhalten.
+
+### E-08 · Views und kino_star ins Repo aufgenommen · vorgeschlagen
+Die drei Views in `kino_star` stammten aus `deploy.py` und fehlten im Repo; im neuen Projekt gab es sie darum nicht. Sie liegen jetzt in `sql/40_views.sql`. Ausserdem legen `00_setup.sql` und die Prozedur das Dataset `kino_star` an, falls es fehlt.
+**Warum:** Ein neues Projekt muss sich vollständig aus dem Repo aufbauen lassen.
+
 ## Fachliche Punkte
 
 ### F-01 · Identische Kassenzeilen · offen
