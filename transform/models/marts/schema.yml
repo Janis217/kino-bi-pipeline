@@ -1,0 +1,206 @@
+version: 2
+
+# Pflichtregeln aus Woche 11 (kino_ops.run_pipeline) als dbt-Tests. Der Name nennt die Regel:
+# q03 = Schlüssel eindeutig und gefüllt, q04 = Beziehungen, q07 = Pflichtfelder gefüllt.
+# Die übrigen Regeln (q01, q02, q05, q06, q08, q99) und die Warnungen w01–w11 liegen in tests/.
+# Schlägt ein Test fehl, überspringt dbt build die abhängigen Modelle und der Job endet rot.
+# Alle Tabellen beruhen auf simulierten Daten (Woche 8).
+
+models:
+  - name: dim_date
+    description: "Kalender von frühestem bis spätestem Datum aller Quellen."
+    columns:
+      - name: date_key
+        data_tests:
+          - unique:
+              name: q03_dim_date_unique
+          - not_null:
+              name: q03_dim_date_not_null
+  - name: dim_product
+    description: "Artikelstamm plus ein Eintrag __UNKNOWN__ für Kassenartikel ohne Stammdaten (PR-04)."
+    columns:
+      - name: product_key
+        data_tests:
+          - unique:
+              name: q03_dim_product_unique
+          - not_null:
+              name: q03_dim_product_not_null
+  - name: dim_auditorium
+    description: "Säle mit Sitzplätzen laut Saalliste."
+    columns:
+      - name: auditorium_key
+        data_tests:
+          - unique:
+              name: q03_dim_auditorium_unique
+          - not_null:
+              name: q03_dim_auditorium_not_null
+  - name: dim_film
+    description: "Filme laut Startkalender des Verleihers."
+    columns:
+      - name: film_key
+        data_tests:
+          - unique:
+              name: q03_dim_film_unique
+          - not_null:
+              name: q03_dim_film_not_null
+  - name: dim_supplier
+    description: "Lieferanten aus den Bestellungen; Schlüssel = SHA-256 des Namens."
+    columns:
+      - name: supplier_key
+        data_tests:
+          - unique:
+              name: q03_dim_supplier_unique
+          - not_null:
+              name: q03_dim_supplier_not_null
+  - name: fact_sales
+    description: "Eine Zeile pro Kassenposition. Verkäufe, nicht Nachfrage (Ausverkauf ist nicht sichtbar)."
+    columns:
+      - name: sales_line_key
+        data_tests:
+          - unique:
+              name: q03_fact_sales_unique
+          - not_null:
+              name: q03_fact_sales_not_null
+      - name: date_key
+        data_tests:
+          - not_null:
+              name: q07_fact_sales_date_key_not_null
+          - relationships:
+              name: q04_sales_date
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: units
+        data_tests:
+          - not_null:
+              name: q07_fact_sales_units_not_null
+      - name: amount_chf
+        data_tests:
+          - not_null:
+              name: q07_fact_sales_amount_chf_not_null
+      - name: product_key
+        data_tests:
+          - relationships:
+              name: q04_sales_product
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+  - name: fact_screening
+    description: "Eine Zeile pro Vorstellung mit verkauften Tickets."
+    columns:
+      - name: screening_key
+        data_tests:
+          - unique:
+              name: q03_fact_screening_unique
+          - not_null:
+              name: q03_fact_screening_not_null
+      - name: date_key
+        data_tests:
+          - not_null:
+              name: q07_fact_screening_date_key_not_null
+          - relationships:
+              name: q04_screening_date
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: tickets_sold
+        data_tests:
+          - not_null:
+              name: q07_fact_screening_tickets_sold_not_null
+      - name: film_key
+        data_tests:
+          - relationships:
+              name: q04_screening_film
+              arguments:
+                to: ref('dim_film')
+                field: film_key
+      - name: auditorium_key
+        data_tests:
+          - relationships:
+              name: q04_screening_auditorium
+              arguments:
+                to: ref('dim_auditorium')
+                field: auditorium_key
+  - name: fact_inventory_count
+    description: "Wöchentliche Inventur, verbucht gegen gezählt. Nicht gezählt bleibt NULL, nicht 0."
+    columns:
+      - name: inventory_count_key
+        data_tests:
+          - unique:
+              name: q03_fact_inventory_count_unique
+          - not_null:
+              name: q03_fact_inventory_count_not_null
+      - name: date_key
+        data_tests:
+          - relationships:
+              name: q04_inventory_date
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: product_key
+        data_tests:
+          - relationships:
+              name: q04_inventory_product
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+  - name: fact_inventory_snapshot
+    description: "Aktueller Buchbestand. Die Quelle überschreibt ihn, es gibt keine Historie (PR-13)."
+    columns:
+      - name: snapshot_key
+        data_tests:
+          - unique:
+              name: q03_fact_inventory_snapshot_unique
+          - not_null:
+              name: q03_fact_inventory_snapshot_not_null
+      - name: date_key
+        data_tests:
+          - relationships:
+              name: q04_snapshot_date
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: product_key
+        data_tests:
+          - relationships:
+              name: q04_snapshot_product
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+  - name: fact_order_delivery
+    description: "Eine Zeile pro Bestellung mit Wareneingang. Fehlendes Lieferdatum = nicht übertragen."
+    columns:
+      - name: order_line_key
+        data_tests:
+          - unique:
+              name: q03_fact_order_delivery_unique
+          - not_null:
+              name: q03_fact_order_delivery_not_null
+      - name: order_date_key
+        data_tests:
+          - relationships:
+              name: q04_order_date
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: delivery_date_key
+        data_tests:
+          - relationships:
+              name: q04_delivery_date
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: product_key
+        data_tests:
+          - relationships:
+              name: q04_order_product
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: supplier_key
+        data_tests:
+          - relationships:
+              name: q04_order_supplier
+              arguments:
+                to: ref('dim_supplier')
+                field: supplier_key

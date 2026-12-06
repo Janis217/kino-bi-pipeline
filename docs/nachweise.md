@@ -63,3 +63,40 @@ Ausgeführt in `daeng-gcp-leuenja2` als `leuenja2@students.zhaw.ch`.
 | Views (`40_views.sql`): Zeilen und Kennzahl | `v_daily_product_sales` 451 Zeilen / 16'098 Stück; `v_replenishment_readiness` 392 / 52 gezählt; `v_supplier_lead_time` 2 / 112 Bestellungen, wie bisher |
 
 Die Daten sind simuliert.
+
+## Woche 12, 06.12.2026: Container-Pipeline nach Lektion 1 und 2 des Data-Engineering-Tutorials
+
+Ausgeführt in `daeng-gcp-leuenja2` (Cloud Shell und BigQuery-Connector, Konto `leuenja2@students.zhaw.ch`). Die Daten sind simuliert.
+
+### Lektion 1: Daten rein, wiederholbar
+
+**Erwartung:** Der Ingest-Job lädt Lieferung 1 unverändert nach `raw`. Ein zweiter Lauf über den Zeitplan ersetzt die Partition, statt Zeilen anzuhängen. Der Scan besteht.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `ingest-kino` erster Lauf (von Hand) und zweiter Lauf (über `ingest-kino-schedule`, Konto `scheduler-sa`) | beide erfolgreich |
+| Zeilen in `raw`, Partition `20261026`, nach zwei Läufen | Kasse 13'946, Vorstellungen 1'260, Inventur 49, Bestellungen 98, Stammdaten unverändert; keine Verdoppelung |
+| Kasse in `raw` = `kino_raw` bis 25.10. (Fingerabdruck SHA-256 über alle Zeilen) | identisch |
+| Dataplex-Scan `pos-quality`, 6 Regeln | 6/6 bestanden, Ergebnis in `checks.pos_quality` |
+
+### Lektion 2: Von den Rohdaten zur Antwort
+
+**Erwartung:** Nach Lieferung 2 liegen zwei Partitionen in `raw`, und dbt verarbeitet nur die neueste. Das Ergebnis in `marts` ist dasselbe Sternschema wie `kino_star` aus Woche 11. Die Schranke hält.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `raw` nach Lieferung 2 | je Tabelle zwei Partitionen, `20261026` und `20261102` (Kasse 13'946 und 16'148) |
+| `transform-kino` (dbt build), 83 Knoten | alle Pflichttests bestanden, 11 Warnungen mit denselben Werten wie Woche 11 (W01 509, W02 25, W03 12, W04 1, W05 4, W06 4, W07 39, W08 17, W09 1, W10 12, W11 ja) |
+| Abgleich `marts` gegen `kino_star` (`sql/60_abgleich_marts.sql`), 10 Tabellen, Würfel, 3 Views | 0 abweichende Zeilen in allen 14 Objekten (z. B. `fact_sales` 16'148, `cube_sales_monthly` 100, `v_daily_product_sales` 451) |
+| Schranke in dbt: eine Execution mit `KINO_TEST_FAIL=true` | Job scheitert an `q99_gate_test`, alle marts übersprungen, Änderungszeit aller Tabellen in `marts` unverändert |
+| Workflow `kino-pipeline` (Ingest → Scan → Schranke → dbt) | zweimal SUCCEEDED, Scan `passed: true`; danach `fact_sales` und Würfel weiterhin identisch mit `kino_star` |
+| Alarm | Richtlinie «kino-pipeline fehlgeschlagen» aktiv, E-Mail-Kanal angelegt; Test: `ingest-kino` mit `VERSION=19990101` scheitert wie erwartet (E-Mail folgt nach etwa 5 Minuten) |
+| Zeitplan | `kino-pipeline-schedule` jeden Montag 07:00 Europe/Zurich; `ingest-kino-schedule` gelöscht |
+
+**Gefunden und behoben:**
+- Der erste Schrankentest zeigte, dass dbt die marts trotz gescheiterter Testregel neu baute. Ein Test an mehreren Modellen blockiert in dbt nur Modelle, die von allen abhängen. Neu prüfen Q01, Q02 und Q99 den einen Knoten `int_quality_gate`, an dem alle marts hängen (E-12). Danach hielt die Schranke.
+- Der erste Workflow-Lauf scheiterte mit `AuthError`, weil die Rechte von `workflow-sa` noch nicht überall galten. Der zweite Lauf war erfolgreich, und `deploy/lektion2.sh` wartet jetzt 60 Sekunden nach dem Vergeben der Rechte.
+
+### Woche-11-Nachweise nach der Änderung an `sql/` (CLAUDE.md)
+
+`30_nachweise.sql`, Nachweise 2 und 3: Der zweite Lauf ergibt identische Fingerabdrücke. Der Test der Schranke endet blockiert, mit 0 geänderten Tabellen in `kino_star`. Nachweis 1 vergleicht mit dem Stand vor der ersten Veröffentlichung in Mikes Projekt (Spalte `source_row_number`) und lässt sich im neuen Projekt nicht mehr ausführen; an seiner Stelle steht hier der Abgleich `marts` gegen `kino_star`.

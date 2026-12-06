@@ -6,3 +6,9 @@
 !.github/**/*.json
 .env
 .DS_Store
+
+# dbt
+transform/target/
+transform/logs/
+transform/dbt_packages/
+transform/.user.yml

@@ -15,7 +15,26 @@ Fall: Kino mit mehreren Sälen, Entscheidung «Snack-Nachbestellung vor Spitzent
 
 Code aus dem Repo kommt nicht automatisch in die GCP: Nach einem Merge wird das geänderte SQL in BigQuery ausgeführt (heute von Hand bzw. über den BigQuery-Connector).
 
-## Was läuft
+## Was läuft (Woche 12): Container-Pipeline nach dem Data-Engineering-Tutorial
+
+Seit Woche 12 läuft die Pipeline als getrennte Docker-Container, gesteuert von einem Workflow, wie in Lektion 1 und 2 des Tutorials:
+
+```
+Kinosysteme liefern CSV  →  gs://daeng-gcp-leuenja2-raw/landing/version=JJJJMMTT/   Landing Zone (sql/50_lieferungen.sql simuliert das)
+        │
+Cloud Scheduler, Montag 07:00  →  Workflow kino-pipeline  (pipeline/workflow.yaml)
+        │
+        ├─ 1. Cloud-Run-Job ingest-kino     (ingest/, Docker)  lädt die neueste Lieferung nach raw, eine Partition pro Lieferung
+        ├─ 2. Dataplex-Scan pos-quality     (checks/)          prüft die Kassendaten in raw, Ergebnis in checks.pos_quality
+        ├─ 3. Schranke                                          Scan nicht bestanden → Workflow stoppt, dbt läuft nicht
+        └─ 4. Cloud-Run-Job transform-kino  (transform/, dbt)  staging → intermediate → marts, 35 Pflichtregeln + 11 Warnungen als Tests
+        │
+Alarm (pipeline/alert-policy.yaml): E-Mail, sobald ein Job oder der Workflow scheitert
+```
+
+Jeder Teil hat ein eigenes Service-Konto mit minimalen Rechten (`ingest-sa`, `transform-sa`, `workflow-sa`, `scheduler-sa`). Aufsetzen in Cloud Shell mit `deploy/lektion1.sh` und `deploy/lektion2.sh`, die Ergebnisse stehen in `docs/nachweise.md`, die Entscheide (E-09 bis E-14, F-05) in `docs/entscheide.md`.
+
+## Woche 11: Prozedur in BigQuery (läuft weiterhin, siehe F-05)
 
 Ein Aufruf baut Sternschema und OLAP-Würfel aus den Rohdaten neu, prüft sie und veröffentlicht sie nur, wenn alle Pflichtprüfungen bestehen:
 
@@ -47,6 +66,12 @@ kino_star   Sternschema + Würfel, das die Analysen nutzen   Serving
 | `sql/20_run_pipeline.sql` | Prozedur `kino_ops.run_pipeline`: bauen, prüfen, Schranke, Protokoll |
 | `sql/30_nachweise.sql` | Abgleich mit dem alten Stand, zweiter Lauf, Test der Schranke |
 | `sql/40_views.sql` | drei Auswertungs-Views auf `kino_star` |
+| `sql/50_lieferungen.sql` | simuliert zwei Lieferungen der Kinosysteme in die Landing Zone (Woche 12) |
+| `ingest/` | Ingest-Container: Landing Zone → `raw` |
+| `checks/pos_quality.yaml` | Regeln des Dataplex-Scans auf den Kassendaten |
+| `transform/` | dbt-Projekt: `raw` → `staging` → `intermediate` → `marts`, mit allen Prüfregeln als Tests |
+| `pipeline/` | Workflow und Alarmrichtlinie |
+| `deploy/` | Befehle für Cloud Shell, Lektion 1 und 2 |
 | `docs/entscheide.md` | Entscheide aus der Umsetzung, offene Fachfragen |
 | `docs/nachweise.md` | Ergebnisse der Nachweise mit Datum |
 | `.github/ISSUE_TEMPLATE/paket.yml` | Vorlage für ein Arbeitspaket (5 Felder) |
@@ -64,4 +89,4 @@ Nach dem Tutorial «ds-projekt-2026» (V. Pechtor): Ein Arbeitspaket beginnt als
 
 ## Nicht dabei
 
-Ablage der Originaldateien in Cloud Storage, Zeitplan und Alarm per E-Mail (Data Engineering Tutorial, Lektion 1–2). Die Pipeline startet von Hand mit `CALL`.
+Die optionalen Kapitel des Tutorials: Lektion 3 (LLM für unstrukturierten Text), Lektion 4 (Agent zur Fehlersuche) und Lektion 5 (Infrastructure as Code mit Terraform, Airflow).

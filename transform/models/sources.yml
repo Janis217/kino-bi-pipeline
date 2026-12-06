@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >-
+      Die Lieferungen der Kinosysteme, so wie der Ingest-Job sie geladen hat. Alle Spalten STRING,
+      eine Partition pro Lieferung (Lieferdatum). Simulierte Daten (Woche 8).
+    schema: raw
+    tables:
+      - name: produkte
+        description: Artikelstamm des Kiosks.
+      - name: saele
+        description: Säle mit Sitzplätzen.
+      - name: filme_startkalender
+        description: Filme laut Startkalender des Verleihers.
+      - name: ticketing_vorstellungen
+        description: Eine Zeile pro Vorstellung mit verkauften Tickets.
+      - name: kiosk_pos_positionen
+        description: Eine Zeile pro Kassenposition. Keine Positionsnummer (PR-02).
+      - name: lager_bestand_aktuell
+        description: Aktueller Buchbestand pro Produkt, ohne Historie (PR-13).
+      - name: lager_inventur_woechentlich
+        description: Wöchentliche Inventur, verbucht und gezählt.
+      - name: bestellungen_lieferungen
+        description: Bestellungen beim Lieferanten mit Wareneingang.

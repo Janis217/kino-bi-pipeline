@@ -1,0 +1,32 @@
+name: kino_transform
+version: "1.0.0"
+config-version: 2
+profile: kino_transform
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+vars:
+  # Nur für den Test der Schranke: true lässt die Testregel Q99 scheitern (tests/q99_gate_test.sql).
+  # Im Job setzt man dafür KINO_TEST_FAIL=true für eine einzelne Execution.
+  test_fail: false
+
+models:
+  kino_transform:
+    # Tabellen statt Views: jede Schicht ist einmal berechnet (wie im Tutorial).
+    +materialized: table
+    +labels:
+      is_synthetic: "true"
+      managed_by: dbt
+    staging:
+      +schema: staging
+    intermediate:
+      +schema: intermediate
+    marts:
+      +schema: marts
+
+tests:
+  kino_transform:
+    # Standard: ein gescheiterter Test stoppt den Lauf. Die Warnungen W01–W11 setzen severity: warn.
+    +severity: error
