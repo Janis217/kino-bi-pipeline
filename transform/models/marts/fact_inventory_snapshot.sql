@@ -1,3 +1,4 @@
+-- depends_on: {{ ref('int_quality_gate') }}
 -- Aktueller Buchbestand. Die Quelle überschreibt ihn, es gibt keine Historie (PR-13).
 SELECT
     CONCAT(b.product_id, ':', FORMAT_DATETIME('%Y-%m-%d %H:%M:%S', b.last_changed_at_local)) AS snapshot_key,

@@ -10,7 +10,7 @@ Data-Engineering-Tutorial (Lektion 2, Exkurs dbt). Die Daten sind simuliert (Woc
 | Dataset | Modelle | Was passiert |
 |---|---|---|
 | `staging` | 8 × `stg_…` | eine Quelltabelle pro Modell, nur die neueste Lieferung (Makro `latest_version`), Typen gesetzt, Umwandlungsfehler gezählt (`cast_errors`, E-06) |
-| `intermediate` | `int_all_dates`, `int_product_lookup` | Bausteine, die mehrere Marts brauchen |
+| `intermediate` | `int_all_dates`, `int_product_lookup`, `int_quality_gate` | Bausteine, die mehrere Marts brauchen, und die Schranke |
 | `marts` | 5 Dimensionen, 5 Fakten, `cube_sales_monthly`, 3 Views | das Sternschema; gleiche Tabellen und Spalten wie `kino_star` aus Woche 11 |
 
 Die Logik ist eins zu eins aus `sql/10_staging.sql` und `sql/20_run_pipeline.sql` übernommen.
@@ -38,8 +38,11 @@ Alle 35 Pflichtregeln und alle 11 Warnungen sind übernommen. Pflicht = `severit
 
 1. **Vor dbt:** Der Dataplex-Scan `pos-quality` prüft die Kassendaten in `raw`
    (`checks/pos_quality.yaml`). Besteht er nicht, startet der Workflow dbt gar nicht.
-2. **In dbt, nach staging:** Q01, Q02 und Q99 hängen an allen staging-Modellen. Scheitert einer,
-   überspringt `dbt build` intermediate und marts; `marts` behält den letzten guten Stand.
+2. **In dbt, nach staging:** `int_quality_gate` fasst alle staging-Modelle zusammen (Zeilen,
+   Umwandlungsfehler), und jede Tabelle in marts hängt daran. Q01, Q02 und Q99 prüfen nur dieses
+   Modell. Scheitert einer, überspringt `dbt build` alle marts; `marts` behält den letzten guten Stand.
+   (Ein Test, der direkt an mehreren Modellen hängt, blockiert in dbt nur Modelle, die von allen
+   abhängen. Darum der eine Knoten dazwischen.)
 3. **In dbt, nach marts:** Q03 bis Q08 prüfen die fertigen Tabellen. Scheitert einer, endet der
    Job rot und der Alarm meldet es, aber die betroffene Tabelle ist dann schon neu geschrieben.
    Das ist schwächer als in Woche 11 (Bauen in `kino_build`, Kopieren erst nach allen Prüfungen),

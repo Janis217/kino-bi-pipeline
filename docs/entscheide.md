@@ -55,7 +55,7 @@ Die Container-Pipeline schreibt in `raw`, `checks`, `staging`, `intermediate` un
 
 ### E-12 · Schranke in zwei Stufen · vorgeschlagen
 1. Der Dataplex-Scan `pos-quality` prüft vor dbt die Kassendaten in `raw` (`checks/pos_quality.yaml`). Seine 6 Regeln entsprechen Q01, Q02 und Q07, also bereits übernommenen Pflichtregeln. Neue Regeln sind es nicht.
-2. In dbt hängen Q01, Q02 und die Testregel Q99 an allen staging-Modellen. Scheitert eine, baut dbt `marts` nicht.
+2. In dbt prüfen Q01, Q02 und die Testregel Q99 den Knoten `int_quality_gate`, an dem alle Tabellen in `marts` hängen. Scheitert eine, baut dbt `marts` nicht.
 
 Q03 bis Q08 prüfen die fertigen Tabellen. Scheitert eine davon, endet der Job rot und der Alarm meldet es. Die Tabelle ist dann aber schon neu geschrieben.
 **Warum:** So arbeitet `dbt build` im Tutorial. Das ist schwächer als E-04 (erst bauen, dann kopieren).

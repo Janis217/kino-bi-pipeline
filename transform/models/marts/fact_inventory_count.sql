@@ -1,3 +1,4 @@
+-- depends_on: {{ ref('int_quality_gate') }}
 -- Wöchentliche Inventur: verbucht vs. gezählt. Nicht gezählt bleibt NULL, nicht 0.
 SELECT
     CONCAT(CAST(i.count_date AS STRING), ':', i.product_id) AS inventory_count_key,

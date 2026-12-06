@@ -1,3 +1,4 @@
+-- depends_on: {{ ref('int_quality_gate') }}
 -- Eine Zeile pro Vorstellung mit verkauften Tickets.
 SELECT
     screening_id AS screening_key,

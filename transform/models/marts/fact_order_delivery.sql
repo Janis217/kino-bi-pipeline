@@ -1,3 +1,4 @@
+-- depends_on: {{ ref('int_quality_gate') }}
 -- Eine Zeile pro Bestellung mit Wareneingang. Fehlendes Lieferdatum = nicht übertragen.
 SELECT
     TO_HEX(SHA256(CONCAT('bestellungen_lieferungen|', o.order_id))) AS order_line_key,

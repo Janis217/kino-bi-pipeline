@@ -1,3 +1,4 @@
+-- depends_on: {{ ref('int_quality_gate') }}
 -- Kalender von frühestem bis spätestem Datum aller Quellen, ohne Lücken.
 SELECT
     {{ date_key('d') }} AS date_key,

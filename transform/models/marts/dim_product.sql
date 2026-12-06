@@ -1,3 +1,4 @@
+-- depends_on: {{ ref('int_quality_gate') }}
 SELECT
     product_id AS product_key, product_name, product_group, shelf_life_days,
     purchase_price_chf, selling_price_chf,

@@ -1,3 +1,4 @@
+-- depends_on: {{ ref('int_quality_gate') }}
 -- Eine Zeile pro Kassenposition. Verkäufe, nicht Nachfrage (Ausverkauf ist nicht sichtbar, F-04).
 SELECT
     s.sales_line_key,
