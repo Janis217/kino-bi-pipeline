@@ -1,6 +1,7 @@
 WITH numbered AS (
     SELECT
         r.*,
+        _PARTITIONDATE AS delivery_version,
         -- Die Kasse liefert keine Positionsnummer (PR-02). Vollständig identische Zeilen sind nicht
         -- unterscheidbar; wir nummerieren sie innerhalb der Gruppe (Entscheid E-02, F-01 offen).
         ROW_NUMBER() OVER (
@@ -22,5 +23,5 @@ SELECT
     {{ cast_error('zeitstempel', "SAFE.PARSE_DATETIME('%Y-%m-%d %H:%M:%S', zeitstempel)") }}
     + {{ cast_error('menge', to_int('menge')) }}
     + {{ cast_error('betrag_chf', 'SAFE_CAST(betrag_chf AS NUMERIC)') }} AS cast_errors,
-    _PARTITIONDATE AS delivery_version
+    delivery_version
 FROM numbered
