@@ -1,0 +1,70 @@
+# Regelwerk für den Dataplex-Data-Quality-Scan pos-quality auf raw.kiosk_pos_positionen.
+# Nach dem Vorbild von checks/trips_quality.yaml im Data-Engineering-Tutorial (Lektion 1).
+# Die Kassendaten sind die wichtigste Quelle für DC-01 (Snack-Nachbestellung). Daten simuliert.
+#
+# In raw sind alle Spalten STRING, die Regeln prüfen deshalb nur, was ohne Typumwandlung geht.
+# Jede Regel entspricht einer Pflichtregel, die das Team in Woche 11 übernommen hat (E-05, E-06):
+# Q01 Rohdaten vorhanden, Q02 Typumwandlung verlustfrei, Q07 Pflichtfelder gefüllt.
+# Keine fest eingetragenen Zeilenzahlen (CLAUDE.md, E-05).
+# Eine Regel, die nicht besteht, schliesst im Workflow die Schranke: dbt läuft dann nicht.
+
+rules:
+  # Jede Position gehört zu einem Beleg (Q07).
+  - name: beleg-id-not-null
+    column: beleg_id
+    dimension: COMPLETENESS
+    nonNullExpectation: {}
+    threshold: 1.0
+
+  # Ohne Artikel lässt sich der Verkauf keinem Produkt zuordnen (Q07, Profiling PR-04).
+  - name: produkt-id-not-null
+    column: produkt_id
+    dimension: COMPLETENESS
+    nonNullExpectation: {}
+    threshold: 1.0
+
+  # Datum und Zeit im Format der Kasse; sonst fällt die Position bei der Umwandlung weg (Q02, Q07).
+  # Leere Werte bestehen die Regel nicht (ignoreNull ist nicht gesetzt).
+  - name: zeitstempel-format
+    column: zeitstempel
+    dimension: VALIDITY
+    regexExpectation:
+      regex: '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$'
+    threshold: 1.0
+
+  # Menge ist eine ganze Zahl; 540.0 ist erlaubt, 540.5 nicht (Q02, E-06). Storno = negativ.
+  - name: menge-ganzzahl
+    column: menge
+    dimension: VALIDITY
+    regexExpectation:
+      regex: '^-?[0-9]+([.]0+)?$'
+    threshold: 1.0
+
+  # Betrag ist eine Zahl in Franken (Q02, Q07).
+  - name: betrag-zahl
+    column: betrag_chf
+    dimension: VALIDITY
+    regexExpectation:
+      regex: '^-?[0-9]+([.][0-9]+)?$'
+    threshold: 1.0
+
+  # Jede Lieferung enthält Kassendaten (Q01). Eine leere Kassendatei erzeugt keine Partition;
+  # die Lieferung erscheint dann in raw.produkte, aber nicht in raw.kiosk_pos_positionen.
+  # Eine SQL-Assertion besteht, wenn die Abfrage keine Zeilen liefert.
+  - name: jede-lieferung-hat-kassendaten
+    dimension: COMPLETENESS
+    sqlAssertion:
+      sqlStatement: |
+        SELECT p.version_date
+        FROM (SELECT DISTINCT _PARTITIONDATE AS version_date FROM `daeng-gcp-leuenja2.raw.produkte`) p
+        LEFT JOIN (SELECT DISTINCT _PARTITIONDATE AS version_date FROM `daeng-gcp-leuenja2.raw.kiosk_pos_positionen`) k
+          USING (version_date)
+        WHERE k.version_date IS NULL
+
+# Letztes Ergebnis auch im Katalog, damit es in BigQuery bei der Tabelle im Tab Data Quality steht.
+catalogPublishingEnabled: true
+
+# Ergebnisse pro Lauf und Regel nach BigQuery, damit man sie über die Zeit abfragen kann.
+postScanActions:
+  bigqueryExport:
+    resultsTable: //bigquery.googleapis.com/projects/daeng-gcp-leuenja2/datasets/checks/tables/pos_quality
