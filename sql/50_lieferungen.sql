@@ -14,7 +14,6 @@
 SET @@location = 'europe-west6';
 
 -- ===== Lieferung 1 (Lektion 1) =============================================================
-DECLARE cut DATE DEFAULT DATE '2026-10-25';
 
 EXPORT DATA OPTIONS (uri = 'gs://daeng-gcp-leuenja2-raw/landing/version=20261026/produkte-*.csv', format = 'CSV', header = TRUE, overwrite = TRUE) AS
 SELECT * FROM `daeng-gcp-leuenja2.kino_raw.produkte`;
@@ -25,16 +24,16 @@ SELECT * FROM `daeng-gcp-leuenja2.kino_raw.filme_startkalender`;
 EXPORT DATA OPTIONS (uri = 'gs://daeng-gcp-leuenja2-raw/landing/version=20261026/lager_bestand_aktuell-*.csv', format = 'CSV', header = TRUE, overwrite = TRUE) AS
 SELECT * FROM `daeng-gcp-leuenja2.kino_raw.lager_bestand_aktuell`;
 EXPORT DATA OPTIONS (uri = 'gs://daeng-gcp-leuenja2-raw/landing/version=20261026/ticketing_vorstellungen-*.csv', format = 'CSV', header = TRUE, overwrite = TRUE) AS
-SELECT * FROM `daeng-gcp-leuenja2.kino_raw.ticketing_vorstellungen` WHERE SAFE.PARSE_DATE('%Y-%m-%d', datum) <= cut;
+SELECT * FROM `daeng-gcp-leuenja2.kino_raw.ticketing_vorstellungen` WHERE SAFE.PARSE_DATE('%Y-%m-%d', datum) <= DATE '2026-10-25';
 EXPORT DATA OPTIONS (uri = 'gs://daeng-gcp-leuenja2-raw/landing/version=20261026/kiosk_pos_positionen-*.csv', format = 'CSV', header = TRUE, overwrite = TRUE) AS
-SELECT * FROM `daeng-gcp-leuenja2.kino_raw.kiosk_pos_positionen` WHERE DATE(SAFE.PARSE_DATETIME('%Y-%m-%d %H:%M:%S', zeitstempel)) <= cut;
+SELECT * FROM `daeng-gcp-leuenja2.kino_raw.kiosk_pos_positionen` WHERE DATE(SAFE.PARSE_DATETIME('%Y-%m-%d %H:%M:%S', zeitstempel)) <= DATE '2026-10-25';
 EXPORT DATA OPTIONS (uri = 'gs://daeng-gcp-leuenja2-raw/landing/version=20261026/lager_inventur_woechentlich-*.csv', format = 'CSV', header = TRUE, overwrite = TRUE) AS
-SELECT * FROM `daeng-gcp-leuenja2.kino_raw.lager_inventur_woechentlich` WHERE SAFE.PARSE_DATE('%Y-%m-%d', datum) <= cut;
+SELECT * FROM `daeng-gcp-leuenja2.kino_raw.lager_inventur_woechentlich` WHERE SAFE.PARSE_DATE('%Y-%m-%d', datum) <= DATE '2026-10-25';
 EXPORT DATA OPTIONS (uri = 'gs://daeng-gcp-leuenja2-raw/landing/version=20261026/bestellungen_lieferungen-*.csv', format = 'CSV', header = TRUE, overwrite = TRUE) AS
 SELECT bestell_id, lieferant, produkt_id, bestelldatum, bestellmenge,
-  IF(SAFE.PARSE_DATE('%Y-%m-%d', lieferdatum) > cut, NULL, lieferdatum) AS lieferdatum,
-  IF(SAFE.PARSE_DATE('%Y-%m-%d', lieferdatum) > cut, NULL, liefermenge) AS liefermenge
-FROM `daeng-gcp-leuenja2.kino_raw.bestellungen_lieferungen` WHERE SAFE.PARSE_DATE('%Y-%m-%d', bestelldatum) <= cut;
+  IF(SAFE.PARSE_DATE('%Y-%m-%d', lieferdatum) > DATE '2026-10-25', NULL, lieferdatum) AS lieferdatum,
+  IF(SAFE.PARSE_DATE('%Y-%m-%d', lieferdatum) > DATE '2026-10-25', NULL, liefermenge) AS liefermenge
+FROM `daeng-gcp-leuenja2.kino_raw.bestellungen_lieferungen` WHERE SAFE.PARSE_DATE('%Y-%m-%d', bestelldatum) <= DATE '2026-10-25';
 
 -- ===== Lieferung 2 (Lektion 2): vollständig, entspricht kino_raw ===========================
 EXPORT DATA OPTIONS (uri = 'gs://daeng-gcp-leuenja2-raw/landing/version=20261102/produkte-*.csv', format = 'CSV', header = TRUE, overwrite = TRUE) AS
