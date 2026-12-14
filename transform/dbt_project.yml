@@ -25,6 +25,10 @@ models:
       +schema: intermediate
     marts:
       +schema: marts
+    # Aufbereitete Tabellen für das Dashboard (Looker Studio). Gleiches Dataset wie das Sternschema,
+    # damit das Dashboard nur marts lesen muss. Die Kennzahlen rechnet dbt, nicht das Dashboard.
+    dashboard:
+      +schema: marts
 
 tests:
   kino_transform:

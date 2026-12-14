@@ -70,6 +70,27 @@ Der Scheduler startet den Workflow jeden Montag um 07:00 (Europe/Zurich). Im Tut
 Die Partitionen in `raw` verfallen 365 Tage nach dem Lieferdatum.
 **Warum:** Mit 90 Tagen wäre Lieferung 1 am 24.01.2027 gelöscht. Das wäre vor Semesterende.
 
+### E-15 · Reichweite als Näherung aus dem Buchbestand · übernommen (Janis, 14.12.2026)
+`dash_reach` rechnet die Reichweite je Produkt als Buchbestand geteilt durch den durchschnittlichen Tagesverkauf der letzten 7 Kassentage. Das Signal unter 3 Tagen stammt aus der Antwortkarte DC-01. Im Dashboard ist die Zahl als Näherung beschriftet.
+**Warum:** Der Buchbestand ist aktueller als die Zählung, die nur sonntags stattfindet.
+**Grenzen, im Dashboard genannt:**
+- Verkauf ist nicht Nachfrage (F-04).
+- Der Buchbestand weicht oft von der Zählung ab (W07).
+- Die Rechnung schaut zurück, nicht voraus auf Spitzentage.
+
+### E-16 · Dashboard mit zwei Seiten · übernommen (Janis, 14.12.2026)
+Seite 1 zeigt die Snack-Nachbestellung (DC-01: Reichweite, Besucher und Kioskverkauf, Lieferzeit, Belastbarkeit der Daten). Seite 2 zeigt Programm und Auslastung (DC-03). DC-02 (Personal) ist nicht dabei.
+**Warum:** DC-01 ist die wichtigste Antwortkarte. DC-03 lässt sich mit den vorhandenen Daten ohne Annahmen zeigen. DC-02 bräuchte Zeitblöcke und Personaldaten, die es nicht gibt.
+
+### E-17 · Kennzahlen in dbt, Darstellung in Looker Studio · vorgeschlagen
+Die Kennzahlen des Dashboards rechnen vier dbt-Modelle (`dash_daily`, `dash_reach`, `dash_film`, `dash_status`) im Dataset `marts`. Looker Studio liest nur diese Tabellen und `v_supplier_lead_time` und rechnet höchstens Summen und Quotienten.
+Neu sind die Tests D01 (Dashboard = Sternschema, ohne feste Zahlen) und D02 (Schlüssel). Beide sind als Pflicht vorgeschlagen; ob sie Pflicht oder Warnung sind, entscheidet das Team (CLAUDE.md).
+**Warum:**
+- Die Logik liegt geprüft im Repo.
+- Der Montagslauf aktualisiert auch das Dashboard.
+- Die Schranke schützt es.
+- Looker Studio ist gratis, liest direkt aus BigQuery und lässt sich mit dem ZHAW-Konto teilen.
+
 ## Fachliche Punkte
 
 ### F-01 · Identische Kassenzeilen · offen
