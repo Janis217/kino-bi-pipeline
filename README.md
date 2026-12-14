@@ -36,7 +36,7 @@ Jeder Teil hat ein eigenes Service-Konto mit minimalen Rechten (`ingest-sa`, `tr
 
 ## Dashboard (Woche 13)
 
-Looker Studio liest die Tabellen `marts.dash_daily`, `marts.dash_reach`, `marts.dash_film`, `marts.dash_status` und die View `marts.v_supplier_lead_time`. Die Kennzahlen rechnet dbt (`transform/models/dashboard/`), darum ist das Dashboard nach jedem Montagslauf aktuell und durch dieselbe Schranke geschützt. Seite 1: Snack-Nachbestellung (DC-01), Seite 2: Programm und Auslastung (DC-03). Entscheide E-15 bis E-17.
+Looker Studio liest die Tabellen `marts.dash_daily`, `marts.dash_reach`, `marts.dash_film`, `marts.dash_status` und die View `marts.v_supplier_lead_time`. Die Kennzahlen rechnet dbt (`transform/models/dashboard/`), darum ist das Dashboard nach jedem Montagslauf aktuell und durch dieselbe Schranke geschützt. Seite 1: Snack-Nachbestellung (DC-01), Seite 2: Programm und Auslastung (DC-03). Entscheide E-15 bis E-17, Nachweise in `docs/nachweise.md`. Der Bericht liegt in Data Studio im Konto des Teams; den Link teilen wir nur mit Personen, die ihn sehen sollen.
 
 ## Woche 11: Prozedur in BigQuery (läuft weiterhin, siehe F-05)
 

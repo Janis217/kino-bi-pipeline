@@ -100,3 +100,18 @@ Ausgeführt in `daeng-gcp-leuenja2` (Cloud Shell und BigQuery-Connector, Konto `
 ### Woche-11-Nachweise nach der Änderung an `sql/` (CLAUDE.md)
 
 `30_nachweise.sql`, Nachweise 2 und 3: Der zweite Lauf ergibt identische Fingerabdrücke. Der Test der Schranke endet blockiert, mit 0 geänderten Tabellen in `kino_star`. Nachweis 1 vergleicht mit dem Stand vor der ersten Veröffentlichung in Mikes Projekt (Spalte `source_row_number`) und lässt sich im neuen Projekt nicht mehr ausführen; an seiner Stelle steht hier der Abgleich `marts` gegen `kino_star`.
+
+## Woche 13: Dashboard
+
+**Erwartung:** Die Kennzahlen des Dashboards stimmen mit dem Sternschema überein, und die Schranke schützt auch die `dash_*`-Tabellen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `dbt build` vom Branch `dashboard` (Cloud Shell, 93 Knoten) | PASS 82, WARN 11, ERROR 0, SKIP 0; die 11 Warnungen wie in Woche 12 |
+| `d01_dashboard_reconciles` | 0 Zeilen: Kioskstück, Kioskumsatz und Besucher in `dash_daily` gleich wie im Stern, Tickets in `dash_film` gleich wie im Stern, `dash_film` eindeutig je Film und Woche, `dash_reach` hat so viele Zeilen wie Produkte im Umfang, `dash_status` eine Zeile |
+| `d02` (eindeutig, nicht leer, Beziehung zu `dim_product`) | bestanden |
+| Zeilen | `dash_daily` 56 Tage, `dash_reach` 7 Produkte, `dash_film` 33 Film-Wochen, `dash_status` 1 |
+| Reichweite (Stand Lieferung 2026-11-02) | 5,1 bis 15,3 Tage, kein Produkt unter 3 Tagen |
+| Bericht in Data Studio, 2 Seiten | Seite 1 Snack-Nachbestellung (DC-01), Seite 2 Programm und Auslastung (DC-03); Werte gleich wie in BigQuery (z. B. Besucher 28'939, Kioskumsatz CHF 88'494, Auslastung «Titan Rising» 24,97 %) |
+
+**Offen:** Der Cloud-Run-Job `transform-kino` läuft noch mit dem Image aus Woche 12. Erst nach dem Merge und `bash deploy/lektion2.sh transform` baut der Montagslauf auch die `dash_*`-Tabellen. Bis dahin zeigt das Dashboard den Stand vom 14.12.2026.
