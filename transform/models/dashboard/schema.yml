@@ -1,0 +1,32 @@
+version: 2
+
+# Tests für die Dashboard-Tabellen (E-15 bis E-17, vorgeschlagen). Abgleich mit dem Sternschema in
+# tests/d01_dashboard_reconciles.sql. Simulierte Daten.
+models:
+  - name: dash_daily
+    description: "Ein Tag pro Zeile: Besucher, Kioskverkauf, Snacks pro Besucher, Wochenende, Filmstarts."
+    columns:
+      - name: date_key
+        data_tests:
+          - unique:
+              name: d02_dash_daily_unique
+          - not_null:
+              name: d02_dash_daily_not_null
+  - name: dash_reach
+    description: "Reichweite je Produkt als Näherung (Buchbestand / Ø Tagesverkauf 7 Tage), Signal unter 3 Tagen."
+    columns:
+      - name: product_key
+        data_tests:
+          - unique:
+              name: d02_dash_reach_unique
+          - not_null:
+              name: d02_dash_reach_not_null
+          - relationships:
+              name: d02_dash_reach_product
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+  - name: dash_film
+    description: "Auslastung pro Film und Kalenderwoche."
+  - name: dash_status
+    description: "Eine Zeile mit Datenstand und den bekannten Befunden für die Hinweisbox."

@@ -34,6 +34,10 @@ Alarm (pipeline/alert-policy.yaml): E-Mail, sobald ein Job oder der Workflow sch
 
 Jeder Teil hat ein eigenes Service-Konto mit minimalen Rechten (`ingest-sa`, `transform-sa`, `workflow-sa`, `scheduler-sa`). Aufsetzen in Cloud Shell mit `deploy/lektion1.sh` und `deploy/lektion2.sh`, die Ergebnisse stehen in `docs/nachweise.md`, die Entscheide (E-09 bis E-14, F-05) in `docs/entscheide.md`.
 
+## Dashboard (Woche 13)
+
+Looker Studio liest die Tabellen `marts.dash_daily`, `marts.dash_reach`, `marts.dash_film`, `marts.dash_status` und die View `marts.v_supplier_lead_time`. Die Kennzahlen rechnet dbt (`transform/models/dashboard/`), darum ist das Dashboard nach jedem Montagslauf aktuell und durch dieselbe Schranke geschützt. Seite 1: Snack-Nachbestellung (DC-01), Seite 2: Programm und Auslastung (DC-03). Entscheide E-15 bis E-17, Nachweise in `docs/nachweise.md`. Der Bericht liegt in Data Studio im Konto des Teams; den Link teilen wir nur mit Personen, die ihn sehen sollen.
+
 ## Woche 11: Prozedur in BigQuery (läuft weiterhin, siehe F-05)
 
 Ein Aufruf baut Sternschema und OLAP-Würfel aus den Rohdaten neu, prüft sie und veröffentlicht sie nur, wenn alle Pflichtprüfungen bestehen:
