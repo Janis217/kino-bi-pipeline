@@ -114,4 +114,4 @@ Ausgeführt in `daeng-gcp-leuenja2` (Cloud Shell und BigQuery-Connector, Konto `
 | Reichweite (Stand Lieferung 2026-11-02) | 5,1 bis 15,3 Tage, kein Produkt unter 3 Tagen |
 | Bericht in Data Studio, 2 Seiten | Seite 1 Snack-Nachbestellung (DC-01), Seite 2 Programm und Auslastung (DC-03); Werte gleich wie in BigQuery (z. B. Besucher 28'939, Kioskumsatz CHF 88'494, Auslastung «Titan Rising» 24,97 %) |
 
-**Offen:** Der Cloud-Run-Job `transform-kino` läuft noch mit dem Image aus Woche 12. Erst nach dem Merge und `bash deploy/lektion2.sh transform` baut der Montagslauf auch die `dash_*`-Tabellen. Bis dahin zeigt das Dashboard den Stand vom 14.12.2026.
+**Deploy (16.12.2026):** `bash deploy/lektion2.sh transform` von `main` (Commit `df480a1`). Ausführung `transform-kino-zmd2k` erfolgreich; danach alle `dash_*`-Tabellen und `fact_sales` um 08:35 neu gebaut, Zeilen unverändert (56, 7, 33, 1). Ab dem Montagslauf vom 21.12. baut der Zeitplan die Dashboard-Tabellen mit.
